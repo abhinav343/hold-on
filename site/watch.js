@@ -33,6 +33,8 @@ export class Watcher {
     // The box the hand is leaving is not somewhere it can be going.
     const here = this.boxes.findIndex(b => inside(b, x, y));
     this.places = this.boxes.map((_, i) => i).filter(i => i !== here);
+    // Unless we lost the hand on the way and it turned up there: then it has just arrived.
+    this.arrived = this.was !== undefined && this.was !== here ? here : -1;
     const targets = this.places.map(i => centre(this.boxes[i]));
     // Going home counts as one more place, unless the hand is there already.
     if (this.home && Math.hypot(x - this.home[0], y - this.home[1]) > HOME * this.scale) targets.push(this.home);
@@ -50,8 +52,10 @@ export class Watcher {
 
     if (!this.reach) {
       this.start(t, x, y);
+      this.was = over;
       return;
     }
+    this.was = over;
     const p = probabilities(this.model, this.reach.add(t, x, y));
     const speed = this.reach.speed;
 
@@ -59,7 +63,7 @@ export class Watcher {
     const slow = speed < Math.max(REST, 0.35 * this.reach.peak);
     this.slowSince = over >= 0 && slow ? this.slowSince ?? t : null;
     if (over >= 0 && over !== this.touching && this.slowSince !== null && t - this.slowSince >= TOUCH_TIME
-        && this.places.includes(over)) {
+        && (this.places.includes(over) || this.arrived === over)) {
       this.touching = over;
       if (this.boxes.every(b => !inside(b, ...this.from))) this.home = this.from;
       const alarm = this.alarmed;

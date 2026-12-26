@@ -101,3 +101,15 @@ def test_going_back_to_where_the_hand_set_off_is_quiet(shipped):
     path = out + back
     log = watch(shipped, path, allowed=2)
     assert [e["what"] for e in log] == ["touch"]
+
+
+def test_a_hand_lost_on_the_way_still_counts_when_it_arrives(shipped):
+    path = reach_to(540, 40)
+    seen = [p for p in path if p[0] < .75] + [[p[0] + .3, *p[1:]] for p in path if p[0] > 1.25]
+    assert max(b[0] - a[0] for a, b in zip(seen, seen[1:])) > .4        # long enough to start again
+    assert [(e["what"], e["box"]) for e in watch(shipped, seen, allowed=2)] == [("touch", 2)]
+    assert [(e["what"], e["right"]) for e in watch(shipped, seen, allowed=0) if e["what"] == "touch"] == [("touch", False)]
+
+
+def test_a_hand_that_starts_in_a_box_has_not_touched_it(shipped):
+    assert watch(shipped, [[i / 30, 540, 40] for i in range(60)], allowed=2) == []

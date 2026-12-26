@@ -17,7 +17,7 @@ const server = createServer((q, a) => {
   a.writeHead(200, { 'content-type': types[extname(f.pathname)] || 'application/octet-stream' }).end(readFileSync(f));
 }).listen(0, '127.0.0.1');
 await new Promise(r => server.on('listening', r));
-const home = `http://127.0.0.1:${server.address().port}/`;
+const home = process.env.PAGE || `http://127.0.0.1:${server.address().port}/`;     // PAGE: test a published copy instead
 
 const browser = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'holdon-'))}`,
   '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--window-size=1280,900', 'about:blank']);
