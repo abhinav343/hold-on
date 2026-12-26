@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The browser itself blocks this page from sending anything to another site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' blob: data:; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hold On</title>
+<meta name="description" content="A webcam that beeps before you touch the wrong part. Try it on real recorded reaches or on your own table.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ff4f8b'/><circle cx='16' cy='16' r='9' fill='%23ffe14a' stroke='%232b0a3d' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section class="mat" id="stage">
+  <header>
+    <h1>Hold on</h1>
+    <p class="lead">A camera that beeps before you touch the wrong part.</p>
+    <p>These are real hands, recorded while people put a gear train together. Click any circle to make it the right part, then watch when the beep comes.</p>
+  </header>
+  <div class="play">
+    <svg id="mat" viewBox="0 0 1000 560" role="group" aria-label="Parts on a table, seen from above, with a recorded hand reaching for one of them"></svg>
+    <p id="verdict" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" id="next">Next reach</button>
+      <button type="button" id="again" class="quiet">Play again</button>
+      <label><input type="checkbox" id="slow" checked> Slow motion</label>
+      <span id="count"></span>
+    </div>
+    <p class="key"><i class="k-right"></i>right part <i class="k-chance"></i>how sure it is the hand is going there</p>
+  </div>
+</section>
+
+<section class="yellow">
+  <h2>Try it on your own table</h2>
+  <div class="cols">
+    <ol class="how">
+      <li>Put three or more things on a table, as far apart as you can.</li>
+      <li>Hold the camera above them, looking down. A phone on a stack of books works.</li>
+      <li>Drag a box around each thing, and put them in the order you need them.</li>
+      <li>Start. Reach for the wrong one and it beeps.</li>
+    </ol>
+    <div>
+      <p>The video stays on your device. Nothing is recorded or sent.</p>
+      <p>Don’t use this for anything that could hurt you, such as mains wiring or blades. It misses mistakes, and many of its warnings come too late.</p>
+      <div class="row"><button type="button" id="open">Open the camera</button><button type="button" id="close" class="quiet" hidden>Close the camera</button></div>
+    </div>
+  </div>
+  <p id="status" role="status"></p>
+  <div id="bench" hidden>
+    <div class="screen"><video id="video" playsinline muted></video><canvas id="overlay" class="drawing" tabindex="0" aria-label="Camera picture. Drag to draw a box around a part. Arrow keys move the chosen box, Shift and arrow keys resize it."></canvas><strong>Hold on</strong></div>
+    <div class="side">
+      <h3>Parts, in order</h3>
+      <ol id="parts"></ol>
+      <button type="button" id="edit" class="quiet">Add a box</button>
+      <div class="row"><button type="button" id="run" disabled>Start the task</button><button type="button" id="test" class="quiet" disabled>Test it on me</button></div>
+      <p class="small">The test asks for 20 reaches. In six of them it expects a different part from the one it names, to see if the beep stops you.</p>
+      <p id="timing" class="small"></p>
+    </div>
+  </div>
+  <div id="result" hidden>
+    <h3>How it did on you</h3>
+    <table><tbody id="result-rows"></tbody></table>
+    <button type="button" id="save" class="quiet">Save the results as a file</button>
+  </div>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+</section>
+
+<section class="ink">
+  <h2>It warned in time on a third of wrong reaches</h2>
+  <div class="cols">
+    <p class="big" data-from="methods.Small network.in_time.value">33%</p>
+    <div>
+      <p>In time means the beep came at least 0.35 seconds before the touch. People need about 0.25 seconds to stop a hand that is already moving, and I allow 0.1 for the camera and the sound.</p>
+      <p>It beeped at <b data-from="methods.Small network.false_alarms.value">4%</b> of correct reaches. It spotted <b data-from="methods.Small network.at_all.value">99%</b> of wrong ones before the touch, but usually too late to stop.</p>
+      <p>I scored it once, on <b data-from="counts.held_back.people">13</b> people it had never seen. With so few people the true figure could be anywhere from <b data-from="methods.Small network.in_time.low">13%</b> to <b data-from="methods.Small network.in_time.high">49%</b>.</p>
+    </div>
+  </div>
+  <h3>Wrong reaches warned in time, by method</h3>
+  <ul class="bars">
+    <li>Whichever part is closest<span style="--v:9.7"><i></i><b data-from="methods.Closest place.in_time.value">10%</b></span></li>
+    <li>Where the hand is heading<span style="--v:4.8"><i></i><b data-from="methods.Where it is heading.in_time.value">5%</b></span></li>
+    <li>Direction since the start<span style="--v:11"><i></i><b data-from="methods.Direction since the start.in_time.value">11%</b></span></li>
+    <li>Logistic model<span style="--v:22.8"><i></i><b data-from="methods.Logistic model.in_time.value">23%</b></span></li>
+    <li class="hit">Small network, used on this page<span style="--v:32.7"><i></i><b data-from="methods.Small network.in_time.value">33%</b></span></li>
+  </ul>
+</section>
+
+<section class="pink">
+  <h2>Short reaches beat it</h2>
+  <p>Almost all of that success came from parts in bins. When parts lay loose on the table, reaches took about half a second, and it did worse than simply watching which part was closest.</p>
+  <h3>Wrong reaches warned in time</h3>
+  <table class="figures">
+    <thead><tr><th scope="col">Where the parts were</th><th scope="col">Typical reach</th><th scope="col">Closest part</th><th scope="col">Network</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">In bins</th><td>0.73 s</td><td data-from="by_set.bins.rule_in_time">9%</td><td data-from="by_set.bins.in_time">49%</td></tr>
+      <tr><th scope="row">Loose on the table</th><td>0.50 s</td><td data-from="by_set.table.rule_in_time">11%</td><td data-from="by_set.table.in_time">4%</td></tr>
+    </tbody>
+  </table>
+  <p class="note">So spread the parts out. When the wrong part was within 15 cm of the right one, it never warned in time. At 45 cm or more it did for 42% of wrong reaches.</p>
+</section>
+
+<section class="ink">
+  <h2>A slow answer is no answer</h2>
+  <p>The obvious way to build this is to send pictures to an online model. I replayed the same reaches with a longer wait between the picture and the beep. By half a second the warnings are useless. That’s why everything here runs in your browser.</p>
+  <h3>Wrong reaches warned in time, by wait</h3>
+  <ul class="bars">
+    <li class="hit">0.1 seconds<span style="--v:32.7"><i></i><b data-from="speed.30.0.1">33%</b></span></li>
+    <li>0.3 seconds<span style="--v:8.4"><i></i><b data-from="speed.30.0.3">8%</b></span></li>
+    <li>0.5 seconds<span style="--v:2.6"><i></i><b data-from="speed.30.0.5">3%</b></span></li>
+    <li>1 second<span style="--v:.5"><i></i><b data-from="speed.30.1.0">1%</b></span></li>
+  </ul>
+  <p class="note">The number of pictures matters much less. Five a second did nearly as well as thirty, <b data-from="speed.5.0.1">27%</b> against <b data-from="speed.30.0.1">33%</b>.</p>
+  <h3>Wrong reaches warned in time, by camera position</h3>
+  <ul class="bars">
+    <li>In front of the person<span style="--v:19.5"><i></i><b data-from="methods.Small network, front.in_time.value">19%</b></span></li>
+    <li class="hit">Above the table<span style="--v:32.7"><i></i><b data-from="methods.Small network.in_time.value">33%</b></span></li>
+    <li>Depth camera<span style="--v:32.5"><i></i><b data-from="methods.Small network, 3d.in_time.value">33%</b></span></li>
+  </ul>
+</section>
+
+<section class="yellow">
+  <h2>What this doesn’t show</h2>
+  <div class="cols">
+    <div>
+      <p>Nobody in the recordings was told to grab the wrong part. I took normal reaches and asked what would happen if a different part had been the right one. A real mistake might look different.</p>
+      <p>The views from above and in front are worked out from depth recordings. They aren’t webcam video.</p>
+    </div>
+    <div>
+      <p>The recordings can’t say whether a beep stops you. The test on this page can, one person at a time.</p>
+      <p>The hand tracker can lose a hand that moves fast or leaves the picture. When it does, there’s no warning. So far I’ve only tested the camera part with a drawn hand.</p>
+      <p>Moving your hand back can set it off. It treats the place you set off from as harmless, which helps. When I played the recorded reaches backwards, it still beeped on 2% of them with bins and 4% on the table.</p>
+    </div>
+  </div>
+  <footer>
+    <p><a href="https://github.com/abhinav343/hold-on">Code, data steps and full results on GitHub</a></p>
+    <h3>Credits</h3>
+    <p>The gear train reaches, including the ones replayed above, come from <a href="https://doi.org/10.5281/zenodo.18363094">HA4M-THMS</a> (CC BY 4.0). I cut them into single reaches and worked out the view from above. A second set, <a href="https://doi.org/10.6084/m9.figshare.31188148">reaching movements from Dresden</a> (CC BY 4.0), checks that the method carries over to a different lab.</p>
+    <p>The time it takes to stop a reach comes from <a href="https://doi.org/10.1007/s00221-006-0456-0">Mirabella and others, 2006</a>, and later studies. <a href="https://doi.org/10.1109/ismar52148.2021.00031">Wolf and others, 2021</a> warned people before a wrong grab using a headset that tracks the eyes. Hands are found with <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker">MediaPipe</a>.</p>
+  </footer>
+</section>
+
+</main>
+<script type="module">
+import { startReplay } from './replay.js';
+import { setupLive } from './live.js';
+const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+try {
+  const [model, replays] = await Promise.all([get('model.json'), get('replays.json')]);
+  startReplay(model, replays);
+  setupLive(model);
+} catch (e) {
+  console.error(e);
+  document.getElementById('verdict').textContent = 'The recordings didn’t load. Reload the page to try again.';
+}
+</script>
+</body>
+</html>

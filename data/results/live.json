@@ -1,0 +1,32 @@
+{
+ "bins, right part": {
+  "reaches": 381,
+  "touch_noticed": 0.8871391076115486,
+  "beeped_going": 0.015748031496062992,
+  "beeped_coming_back": 0.01837270341207349,
+  "beeped_coming_back_without_home": 0.09448818897637795
+ },
+ "bins, wrong part": {
+  "reaches": 381,
+  "touch_noticed": 0.8871391076115486,
+  "beeped_going": 0.9973753280839895,
+  "in_time": 0.4776902887139108,
+  "beeped_coming_back": 0.01837270341207349,
+  "beeped_coming_back_without_home": 0.09448818897637795
+ },
+ "table, right part": {
+  "reaches": 491,
+  "touch_noticed": 0.9796334012219959,
+  "beeped_going": 0.05702647657841141,
+  "beeped_coming_back": 0.04480651731160896,
+  "beeped_coming_back_without_home": 0.15071283095723015
+ },
+ "table, wrong part": {
+  "reaches": 491,
+  "touch_noticed": 0.9796334012219959,
+  "beeped_going": 0.9714867617107943,
+  "in_time": 0.04684317718940937,
+  "beeped_coming_back": 0.04480651731160896,
+  "beeped_coming_back_without_home": 0.15071283095723015
+ }
+}
